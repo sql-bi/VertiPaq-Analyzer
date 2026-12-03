@@ -61,6 +61,8 @@ namespace Dax.ViewVpaExport
         public bool IsReferenced { get { return this._Column.IsReferenced; } }
 
         public long DictionarySize { get { return this._Column.DictionarySize; } }
+        public long? StringIndexSize { get { return this._Column.StringIndexSize; } }
+        public long? FullTextIndexSize { get { return this._Column.FullTextIndexSize; } }
 
         public long DataSize {
             get {

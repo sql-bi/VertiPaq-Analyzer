@@ -33,6 +33,10 @@ namespace Dax.ViewModel
         }
 
         public long ColumnsDictionarySize { get { return this.Table.ColumnsDictionarySize; } }
+
+        public long? ColumnsStringIndexSize { get { return this.Table.ColumnsStringIndexSize; } }
+
+        public long? ColumnsFullTextIndexSize { get { return this.Table.ColumnsFullTextIndexSize; } }
         
         public long ColumnsDataSize { get { return this.Table.ColumnsDataSize; } }
 
