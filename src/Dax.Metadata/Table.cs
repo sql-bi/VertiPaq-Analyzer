@@ -113,10 +113,30 @@ namespace Dax.Metadata
             }
         }
 
+        /// <summary>
+        /// Sum of the StringIndexSize of the columns; null when no column has a StringIndexSize.
+        /// </summary>
+        [JsonIgnore]
+        public long? ColumnsStringIndexSize {
+            get {
+                return this.Columns.Any(c => c.StringIndexSize.HasValue) ? this.Columns.Sum(c => c.StringIndexSize) : null;
+            }
+        }
+
+        /// <summary>
+        /// Sum of the FullTextIndexSize of the columns; null when no column has a FullTextIndexSize.
+        /// </summary>
+        [JsonIgnore]
+        public long? ColumnsFullTextIndexSize {
+            get {
+                return this.Columns.Any(c => c.FullTextIndexSize.HasValue) ? this.Columns.Sum(c => c.FullTextIndexSize) : null;
+            }
+        }
+
         [JsonIgnore]
         public long ColumnsTotalSize {
             get {
-                return this.ColumnsDataSize + this.ColumnsDictionarySize + this.ColumnsHierarchiesSize; 
+                return this.Columns.Sum(c => c.TotalSize);
             }
         }
 

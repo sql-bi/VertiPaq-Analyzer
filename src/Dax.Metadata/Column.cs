@@ -50,6 +50,24 @@ namespace Dax.Metadata
 
         public long DictionarySize { get; set; }
 
+        /// <summary>
+        /// Size in bytes of the string index of the column (STRING_INDEX_SIZE in DISCOVER_STORAGE_TABLE_COLUMNS).
+        /// </summary>
+        /// <remarks>
+        /// Null when the value was not extracted: the compatibility level of the model is older than 1707,
+        /// or the vpax file was created by an earlier version of this library.
+        /// </remarks>
+        public long? StringIndexSize { get; set; }
+
+        /// <summary>
+        /// Size in bytes of the full-text index of the column (FULLTEXT_INDEX_SIZE in DISCOVER_STORAGE_TABLE_COLUMNS).
+        /// </summary>
+        /// <remarks>
+        /// Null when the value was not extracted: the compatibility level of the model is older than 1708,
+        /// or the vpax file was created by an earlier version of this library.
+        /// </remarks>
+        public long? FullTextIndexSize { get; set; }
+
         // TODO - move to DaxName or similar class if we want to serialize this property
         [JsonIgnore]
         public string Dmv1100ColumnId { get; private set; }
@@ -82,9 +100,13 @@ namespace Dax.Metadata
             }
         }
 
+        /// <summary>
+        /// Sum of data, dictionary, hierarchies, string index and full-text index sizes.
+        /// A null StringIndexSize or FullTextIndexSize counts as 0.
+        /// </summary>
         public long TotalSize {
             get {
-                return DataSize + DictionarySize + HierarchiesSize;
+                return DataSize + DictionarySize + HierarchiesSize + (StringIndexSize ?? 0) + (FullTextIndexSize ?? 0);
             }
         }
         /// <summary>

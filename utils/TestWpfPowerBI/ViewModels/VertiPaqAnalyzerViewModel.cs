@@ -264,6 +264,8 @@ namespace TestWpfPowerBI.ViewModels
         public long DataSize => _col.DataSize;
         public long DictionarySize => _col.DictionarySize;
         public long HierarchiesSize => _col.HierarchiesSize;
+        public long? StringIndexSize => _col.StringIndexSize;
+        public long? FullTextIndexSize => _col.FullTextIndexSize;
         public long TotalSize => _col.TotalSize;
         public double PercentageDatabase => _col.PercentageDatabase;
         public double PercentageTable => _col.PercentageTable;
@@ -329,6 +331,8 @@ namespace TestWpfPowerBI.ViewModels
         public long ColumnsDataSize => _table.ColumnsDataSize;
         public long ColumnsDictionarySize => _table.ColumnsDictionarySize;
         public long ColumnsHierarchySize => _table.ColumnsHierarchiesSize;
+        public long? ColumnsStringIndexSize => _table.ColumnsStringIndexSize;
+        public long? ColumnsFullTextIndexSize => _table.ColumnsFullTextIndexSize;
         public long RelationshipSize => _table.RelationshipsSize;
         public long UserHierarchiesSize => _table.UserHierarchiesSize;
         public long ColumnsNumber => _table.ColumnsNumber;
@@ -365,6 +369,10 @@ namespace TestWpfPowerBI.ViewModels
                     return ColumnsDataSize.CompareTo(objTable.ColumnsDataSize) * _parentViewModel.SortDirection;
                 case "HierarchiesSize":
                     return ColumnsHierarchySize.CompareTo(objTable.ColumnsHierarchySize) * _parentViewModel.SortDirection;
+                case "StringIndexSize":
+                    return Nullable.Compare(ColumnsStringIndexSize, objTable.ColumnsStringIndexSize) * _parentViewModel.SortDirection;
+                case "FullTextIndexSize":
+                    return Nullable.Compare(ColumnsFullTextIndexSize, objTable.ColumnsFullTextIndexSize) * _parentViewModel.SortDirection;
                 default:
                     return TableName.CompareTo(objTable.TableName) * _parentViewModel.SortDirection;
             }

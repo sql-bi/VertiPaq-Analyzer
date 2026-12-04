@@ -694,21 +694,35 @@ ORDER BY [TableID]";
 
         protected void PopulateColumnsData()
         {
-            const string QUERY_COLUMNS = @"
+            // STRING_INDEX_SIZE is available from compatibility level 1707, FULLTEXT_INDEX_SIZE from 1708:
+            // the sizes remain null in older compatibility levels
+            bool hasStringIndexSize = DaxModel.CompatibilityLevel >= 1707;
+            bool hasFullTextIndexSize = DaxModel.CompatibilityLevel >= 1708;
+
+            string queryColumns = @"
 SELECT
-    DIMENSION_NAME AS TABLE_NAME, 
-    COLUMN_ID AS COLUMN_ID, 
-    ATTRIBUTE_NAME AS COLUMN_NAME, 
+    DIMENSION_NAME AS TABLE_NAME,
+    COLUMN_ID AS COLUMN_ID,
+    ATTRIBUTE_NAME AS COLUMN_NAME,
     DATATYPE AS [Data Type],
     DICTIONARY_SIZE AS DICTIONARY_SIZE_BYTES,
-    COLUMN_ENCODING AS COLUMN_ENCODING_INT
+    COLUMN_ENCODING AS COLUMN_ENCODING_INT"
+                + (hasStringIndexSize ? @",
+    STRING_INDEX_SIZE AS STRING_INDEX_SIZE_BYTES" : "")
+                + (hasFullTextIndexSize ? @",
+    FULLTEXT_INDEX_SIZE AS FULLTEXT_INDEX_SIZE_BYTES" : "")
+                + @"
 FROM  $SYSTEM.DISCOVER_STORAGE_TABLE_COLUMNS
 WHERE COLUMN_TYPE = 'BASIC_DATA'";
 
-            var cmd = CreateCommand(QUERY_COLUMNS);
+            var cmd = CreateCommand(queryColumns);
             cmd.CommandTimeout = CommandTimeout;
 
             using (var rdr = cmd.ExecuteReader()) {
+                // Compatibility level 1708 implies 1707, so FULLTEXT_INDEX_SIZE always follows STRING_INDEX_SIZE
+                int stringIndexSizeOrdinal = hasStringIndexSize ? 6 : -1;
+                int fullTextIndexSizeOrdinal = hasFullTextIndexSize ? 7 : -1;
+
                 while (rdr.Read()) {
                     string tableName = rdr.GetString(0);
                     string columnDmv1100Id = rdr.GetString(1);
@@ -720,6 +734,8 @@ WHERE COLUMN_TYPE = 'BASIC_DATA'";
                     Column daxColumn = GetDaxColumn(tableName, columnName);
                     daxColumn.SetDmv1100ColumnId(columnDmv1100Id);
                     daxColumn.DictionarySize = dictionarySize;
+                    daxColumn.StringIndexSize = GetNullableInt64(rdr, stringIndexSizeOrdinal);
+                    daxColumn.FullTextIndexSize = GetNullableInt64(rdr, fullTextIndexSizeOrdinal);
                     switch (columnEncodingInt) {
                         case 1: daxColumn.Encoding = "HASH"; break;
                         case 2: daxColumn.Encoding = "VALUE"; break;
@@ -740,6 +756,17 @@ WHERE COLUMN_TYPE = 'BASIC_DATA'";
                 }
             }
         }
+
+        /// <summary>
+        /// Returns the value at the ordinal as a long, or null when the ordinal is negative (column not in the query)
+        /// or the value is DBNull.
+        /// </summary>
+        private static long? GetNullableInt64(IDataReader rdr, int ordinal)
+        {
+            if (ordinal < 0 || rdr.IsDBNull(ordinal)) return null;
+            return Convert.ToInt64(rdr.GetValue(ordinal));
+        }
+
         protected void PopulateColumnsCardinality()
         {
             const string QUERY_COLUMNS_CARDINALITY = @"

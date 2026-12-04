@@ -1,6 +1,7 @@
 namespace Dax.Metadata.Tests
 {
     using System;
+    using System.Linq;
     using Xunit;
 
     public class ModelTests : IClassFixture<DaxMetadataFixture>
@@ -122,6 +123,18 @@ namespace Dax.Metadata.Tests
         {
             Assert.Equal(3, _fixture.Contoso.Version);
             Assert.Equal(4, _fixture.Vaccini.Version);
+        }
+
+        [Fact]
+        public void ColumnIndexSizes_NullInVpaxFromEarlierVersionsTest()
+        {
+            var columns = _fixture.Contoso.Tables.SelectMany(t => t.Columns).ToList();
+
+            Assert.NotEmpty(columns);
+            Assert.All(columns, c => Assert.Null(c.StringIndexSize));
+            Assert.All(columns, c => Assert.Null(c.FullTextIndexSize));
+            Assert.All(_fixture.Contoso.Tables, t => Assert.Null(t.ColumnsStringIndexSize));
+            Assert.All(_fixture.Contoso.Tables, t => Assert.Null(t.ColumnsFullTextIndexSize));
         }
     }
 }

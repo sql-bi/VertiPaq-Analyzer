@@ -42,6 +42,16 @@ namespace Dax.ViewModel
 
         public long DictionarySize { get { return this.Column.DictionarySize; } }
 
+        /// <summary>
+        /// Null when the value was not extracted (compatibility level older than 1707, or vpax created by an earlier version).
+        /// </summary>
+        public long? StringIndexSize { get { return this.Column.StringIndexSize; } }
+
+        /// <summary>
+        /// Null when the value was not extracted (compatibility level older than 1708, or vpax created by an earlier version).
+        /// </summary>
+        public long? FullTextIndexSize { get { return this.Column.FullTextIndexSize; } }
+
         public long DataSize {
             get {
                 return this.Column.DataSize;
