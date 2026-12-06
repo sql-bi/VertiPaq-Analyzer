@@ -29,6 +29,8 @@ internal sealed class BrowseTableCommandHandler : CommandHandler
             .AddColumn(new TableColumn(new Markup("[yellow]Data Size[/]").Centered()))
             .AddColumn(new TableColumn(new Markup("[yellow]Dictionary Size[/]").Centered()))
             .AddColumn(new TableColumn(new Markup("[yellow]Hierarchies Size[/]").Centered()))
+            .AddColumn(new TableColumn(new Markup("[yellow]String Index Size[/]").Centered()))
+            .AddColumn(new TableColumn(new Markup("[yellow]Full-Text Index Size[/]").Centered()))
             .AddColumn(new TableColumn(new Markup("[yellow]Columns[/]").Centered()))
             .AddColumn(new TableColumn(new Markup("[yellow]Partitions[/]").Centered()));
 
@@ -46,8 +48,10 @@ internal sealed class BrowseTableCommandHandler : CommandHandler
                 5 => query.OrderByDescending(_ => _.DataSize),
                 6 => query.OrderByDescending(_ => _.DictionarySize),
                 7 => query.OrderByDescending(_ => _.HierarchiesSize),
-                8 => query.OrderByDescending(_ => _.Columns),
-                9 => query.OrderByDescending(_ => _.Partitions),
+                8 => query.OrderByDescending(_ => _.StringIndexSize),
+                9 => query.OrderByDescending(_ => _.FullTextIndexSize),
+                10 => query.OrderByDescending(_ => _.Columns),
+                11 => query.OrderByDescending(_ => _.Partitions),
                 _ => query.OrderByDescending(_ => 0), // ignore invalid order by
             };
         }
@@ -67,6 +71,8 @@ internal sealed class BrowseTableCommandHandler : CommandHandler
                 new Text(r.DataSize.ToString("N0"), style).RightJustified(),
                 new Text(r.DictionarySize.ToString("N0"), style).RightJustified(),
                 new Text(r.HierarchiesSize.ToString("N0"), style).RightJustified(),
+                new Text(r.StringIndexSize?.ToString("N0") ?? "-", style).RightJustified(),
+                new Text(r.FullTextIndexSize?.ToString("N0") ?? "-", style).RightJustified(),
                 new Text(r.Columns.ToString("N0"), style).RightJustified(),
                 new Text(r.Partitions.ToString("N0"), style).RightJustified()
                 );
@@ -79,11 +85,15 @@ internal sealed class BrowseTableCommandHandler : CommandHandler
         table.Columns[4].Footer = new Markup($"[grey]{rows.Sum(_ => _.DataSize).ToSizeString()}[/]").RightJustified();
         table.Columns[5].Footer = new Markup($"[grey]{rows.Sum(_ => _.DictionarySize).ToSizeString()}[/]").RightJustified();
         table.Columns[6].Footer = new Markup($"[grey]{rows.Sum(_ => _.HierarchiesSize).ToSizeString()}[/]").RightJustified();
-        table.Columns[7].Footer = new Markup($"[grey]{rows.Sum(_ => _.Columns):N0}[/]").RightJustified();
-        table.Columns[8].Footer = new Markup($"[grey]{rows.Sum(_ => _.Partitions):N0}[/]").RightJustified();
+        table.Columns[7].Footer = new Markup($"[grey]{SumOrDash(rows.Select(_ => _.StringIndexSize))}[/]").RightJustified();
+        table.Columns[8].Footer = new Markup($"[grey]{SumOrDash(rows.Select(_ => _.FullTextIndexSize))}[/]").RightJustified();
+        table.Columns[9].Footer = new Markup($"[grey]{rows.Sum(_ => _.Columns):N0}[/]").RightJustified();
+        table.Columns[10].Footer = new Markup($"[grey]{rows.Sum(_ => _.Partitions):N0}[/]").RightJustified();
 
         return table;
     }
+
+    private static string SumOrDash(IEnumerable<long?> values) => values.Any(v => v.HasValue) ? values.Sum()!.Value.ToSizeString() : "-";
 
     private sealed record Row(Metadata.Table table, long totalSize)
     {
@@ -95,6 +105,8 @@ internal sealed class BrowseTableCommandHandler : CommandHandler
         public long DataSize { get; } = table.ColumnsDataSize;
         public long DictionarySize { get; } = table.ColumnsDictionarySize;
         public long HierarchiesSize { get; } = table.ColumnsHierarchiesSize;
+        public long? StringIndexSize { get; } = table.ColumnsStringIndexSize;
+        public long? FullTextIndexSize { get; } = table.ColumnsFullTextIndexSize;
         public int Columns { get; } = table.Columns.Count;
         public int Partitions { get; } = table.Partitions.Count;
     }
