@@ -46,16 +46,20 @@ internal sealed class BrowseModelCommandHandler : CommandHandler
         var dataSize = model.Tables.Sum((t) => t.ColumnsDataSize);
         var dictionarySize = model.Tables.Sum((t) => t.ColumnsDictionarySize);
         var hierarchiesSize = model.Tables.Sum((t) => t.ColumnsHierarchiesSize);
-        var totalSize = dataSize + dictionarySize + hierarchiesSize;
+        var indexesSize = model.Tables.Sum((t) => (t.ColumnsStringIndexSize ?? 0) + (t.ColumnsFullTextIndexSize ?? 0));
+        var totalSize = dataSize + dictionarySize + hierarchiesSize + indexesSize;
 
         var dataPercentage = Math.Floor((double)dataSize / totalSize * 100);
         var dictionaryPercentage = Math.Floor((double)dictionarySize / totalSize * 100);
-        var hierarchiesPercentage = 100 - dataPercentage - dictionaryPercentage;
+        var indexesPercentage = Math.Floor((double)indexesSize / totalSize * 100);
+        var hierarchiesPercentage = 100 - dataPercentage - dictionaryPercentage - indexesPercentage;
 
         var chart = new BreakdownChart().ShowPercentage().FullSize()
             .AddItem("Data", dataPercentage, Color.Red)
             .AddItem("Dictionary", dictionaryPercentage, Color.Green)
             .AddItem("Hierarchy", hierarchiesPercentage, Color.Blue);
+        if (indexesSize > 0)
+            chart.AddItem("Indexes", indexesPercentage, Color.Yellow);
 
         return chart;
     }
